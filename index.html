@@ -1,0 +1,1565 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sándwichería Guadalupe | Carta Digital</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter / Nunito -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        :root {
+            --color-primario: #E69126;   /* Ámbar Dorado */
+            --color-secundario: #6E3410; /* Marrón Tostado */
+            --color-acento: #F5C16C;     /* Crema Dorado */
+            --color-fondo: #FFFFFF;      /* Blanco Limpio */
+        }
+
+        body {
+            background-color: var(--color-fondo);
+            color: var(--color-secundario);
+            font-family: 'Inter', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .shadow-brand {
+            box-shadow: 0 4px 0px rgba(110, 52, 16, 0.08), 0 8px 20px rgba(110, 52, 16, 0.05);
+        }
+
+        .stamp-sin-stock {
+            transform: rotate(-8deg);
+            border: 2px solid #991B1B;
+            color: #991B1B;
+            background-color: rgba(254, 242, 242, 0.96);
+            box-shadow: 0 2px 6px rgba(153, 27, 27, 0.15);
+        }
+
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+
+        @keyframes toastSlide {
+            from { opacity: 0; transform: translate(-50%, 14px); }
+            to { opacity: 1; transform: translate(-50%, 0); }
+        }
+        .toast-anim {
+            animation: toastSlide 0.22s ease-out forwards;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased pb-28">
+
+    <!-- ========================================== -->
+    <!-- HEADER PRINCIPAL                           -->
+    <!-- ========================================== -->
+    <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b-2 border-[#F5C16C]">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2.5">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                <!-- Logo PNG único -->
+                <button type="button" onclick="switchView('client')" class="flex items-center justify-center sm:justify-start">
+                    <img src="Guadalupe.png" alt="Sándwichería Guadalupe" class="h-20 md:h-24 w-auto object-contain mx-auto">
+                </button>
+
+                <!-- Navegación -->
+                <nav class="flex items-center bg-[#FFF8EE] p-1 rounded-2xl border-2 border-[#F5C16C] w-full sm:w-auto">
+                    <button type="button" id="nav-client" onclick="switchView('client')"
+                        class="flex-1 sm:flex-none flex items-center justify-center gap-2 px-4 py-1.5 rounded-xl text-sm font-extrabold transition bg-[#E69126] text-white border-2 border-[#6E3410]">
+                        <i data-lucide="book-open" class="w-4 h-4"></i>
+                        <span>Carta / Pedir</span>
+                    </button>
+                    <button type="button" id="nav-admin" onclick="openAdminGate()"
+                        class="flex-1 sm:flex-none flex items-center justify-center gap-2 px-4 py-1.5 rounded-xl text-sm font-extrabold transition text-[#6E3410] hover:bg-[#F5C16C]/35">
+                        <i data-lucide="lock" id="nav-admin-icon" class="w-4 h-4"></i>
+                        <span>Panel Proveedor</span>
+                    </button>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <!-- ========================================== -->
+    <!-- CONTENIDO PRINCIPAL                        -->
+    <!-- ========================================== -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+
+        <!-- VISTA CLIENTE: CARTA / PEDIR -->
+        <section id="view-client" class="space-y-6">
+            <!-- Hero con solo el logo PNG -->
+            <div class="bg-white rounded-3xl border-2 border-[#6E3410] p-6 sm:p-8 text-center shadow-brand">
+                <div class="mb-4">
+                    <img src="Guadalupe.png" alt="Sándwichería Guadalupe" class="max-h-28 md:max-h-36 mx-auto object-contain">
+                </div>
+                <p class="text-[#6E3410]/85 text-sm sm:text-base max-w-xl mx-auto font-semibold">
+                    Elegí tu presentación, sumá la cantidad que quieras y enviá tu pedido por <strong class="text-[#6E3410]">WhatsApp</strong>.
+                </p>
+            </div>
+
+            <!-- Filtros por categoría -->
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-[#FFF8EE] rounded-2xl border-2 border-[#F5C16C] p-3">
+                <div id="category-pills" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1 sm:pb-0"></div>
+                <span id="menu-count" class="text-xs font-extrabold uppercase tracking-wider text-[#6E3410]/75 whitespace-nowrap pl-1"></span>
+            </div>
+
+            <!-- Grilla de productos -->
+            <div id="menu-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+        </section>
+
+        <!-- VISTA PROVEEDOR: PANEL PROTEGIDO POR PIN -->
+        <section id="view-admin" class="hidden space-y-6">
+            <!-- Encabezado del panel -->
+            <div class="bg-[#FFF8EE] rounded-2xl border-2 border-[#6E3410] p-5 sm:p-6 shadow-brand flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                    <div class="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-[#E69126] mb-1">
+                        <i data-lucide="shield-check" class="w-4 h-4"></i> Acceso habilitado
+                    </div>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold text-[#6E3410]">Panel Proveedor</h2>
+                    <p class="text-sm text-[#6E3410]/80 font-medium">Administrá stock, formatos, precios y descuentos.</p>
+                </div>
+                <button type="button" onclick="logoutAdmin()" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#6E3410] hover:bg-[#57280B] text-white text-sm font-extrabold transition">
+                    <i data-lucide="log-out" class="w-4 h-4"></i>
+                    <span>Cerrar sesión</span>
+                </button>
+            </div>
+
+            <!-- Configuración General: UN ÚNICO campo de WhatsApp + PIN -->
+            <div class="bg-white rounded-2xl border-2 border-[#F5C16C] p-5 sm:p-6 shadow-brand space-y-4">
+                <h3 class="text-lg font-extrabold text-[#6E3410] flex items-center gap-2">
+                    <i data-lucide="settings" class="w-5 h-5 text-[#E69126]"></i>
+                    Configuración General
+                </h3>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 items-end">
+                    <div>
+                        <label for="cfg-whatsapp" class="block text-xs font-extrabold uppercase tracking-wider text-[#6E3410]/80 mb-1.5">Número de WhatsApp</label>
+                        <input type="tel" id="cfg-whatsapp" placeholder="5493804000000" class="w-full px-3.5 py-2.5 rounded-xl border-2 border-[#F5C16C] bg-white focus:outline-none focus:border-[#E69126] text-sm font-bold text-[#6E3410]">
+                    </div>
+                    <div>
+                        <label for="cfg-pin" class="block text-xs font-extrabold uppercase tracking-wider text-[#6E3410]/80 mb-1.5">Cambiar PIN de acceso</label>
+                        <input type="password" id="cfg-pin" maxlength="8" inputmode="numeric" placeholder="1234" class="w-full px-3.5 py-2.5 rounded-xl border-2 border-[#F5C16C] bg-white focus:outline-none focus:border-[#E69126] text-sm font-bold tracking-widest text-[#6E3410]">
+                    </div>
+                    <button type="button" onclick="saveSettings()" class="w-full py-2.5 px-5 rounded-xl bg-[#E69126] hover:bg-[#cf7f1e] text-white font-extrabold text-sm border-2 border-[#6E3410] transition flex items-center justify-center gap-2">
+                        <i data-lucide="save" class="w-4 h-4"></i>
+                        <span>Guardar</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Formulario Agregar / Editar Sándwich -->
+            <div id="product-form-card" class="bg-white rounded-2xl border-2 border-[#F5C16C] p-5 sm:p-6 shadow-brand">
+                <div class="flex items-center justify-between gap-2 mb-4">
+                    <h3 id="product-form-title" class="text-lg font-extrabold text-[#6E3410] flex items-center gap-2">
+                        <i data-lucide="plus-circle" class="w-5 h-5 text-[#E69126]"></i>
+                        <span>Agregar nuevo sándwich</span>
+                    </h3>
+                    <button type="button" id="cancel-edit-btn" onclick="cancelEditForm()" class="hidden text-xs font-extrabold text-red-700 hover:underline">
+                        Cancelar edición
+                    </button>
+                </div>
+                <form id="product-form" onsubmit="handleProductSubmit(event)" class="space-y-4">
+                    <input type="hidden" id="form-product-id" value="">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                        <div class="sm:col-span-2">
+                            <label for="form-name" class="block text-xs font-extrabold uppercase tracking-wider text-[#6E3410]/80 mb-1">Nombre *</label>
+                            <input type="text" id="form-name" required placeholder="Ej: Triple de Pollo" class="w-full px-3.5 py-2 rounded-xl border-2 border-[#F5C16C] bg-white focus:outline-none focus:border-[#E69126] text-sm font-semibold">
+                        </div>
+                        <div>
+                            <label for="form-category" class="block text-xs font-extrabold uppercase tracking-wider text-[#6E3410]/80 mb-1">Categoría</label>
+                            <select id="form-category" class="w-full px-3.5 py-2 rounded-xl border-2 border-[#F5C16C] bg-white focus:outline-none focus:border-[#E69126] text-sm font-bold text-[#6E3410]">
+                                <option value="Clásicos">Clásicos</option>
+                                <option value="Especiales">Especiales</option>
+                                <option value="Vegetarianos">Vegetarianos</option>
+                                <option value="Promo">Promo</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div>
+                        <label for="form-desc" class="block text-xs font-extrabold uppercase tracking-wider text-[#6E3410]/80 mb-1">Descripción *</label>
+                        <input type="text" id="form-desc" required placeholder="Ingredientes y detalles..." class="w-full px-3.5 py-2 rounded-xl border-2 border-[#F5C16C] bg-white focus:outline-none focus:border-[#E69126] text-sm">
+                    </div>
+
+                    <!-- Formatos y % Descuento configurable -->
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <!-- UNIDAD -->
+                        <div class="p-4 rounded-2xl border-2 border-[#F5C16C] bg-[#FFF8EE] space-y-2.5">
+                            <label class="inline-flex items-center gap-2 cursor-pointer select-none">
+                                <input type="checkbox" id="form-allow-unit" checked onchange="recalcFormDiscounts()" class="w-4 h-4 accent-[#E69126] rounded">
+                                <span class="text-xs font-extrabold uppercase tracking-wider text-[#6E3410]">Unidad</span>
+                            </label>
+                            <div>
+                                <label for="form-price-unit" class="block text-[11px] font-bold text-[#6E3410]/80 mb-1">Precio por Unidad (pesos)</label>
+                                <input type="number" id="form-price-unit" min="0" step="1" placeholder="Ej: 1800" oninput="recalcFormDiscounts()" class="w-full px-3 py-2 rounded-xl border-2 border-[#F5C16C] bg-white focus:outline-none focus:border-[#E69126] text-sm font-extrabold text-[#6E3410]">
+                            </div>
+                        </div>
+
+                        <!-- MEDIA DOCENA -->
+                        <div class="p-4 rounded-2xl border-2 border-[#F5C16C] bg-[#FFF8EE] space-y-2.5">
+                            <label class="inline-flex items-center gap-2 cursor-pointer select-none">
+                                <input type="checkbox" id="form-allow-half" checked onchange="toggleFormPackFields()" class="w-4 h-4 accent-[#E69126] rounded">
+                                <span class="text-xs font-extrabold uppercase tracking-wider text-[#6E3410]">Media docena (6 u.)</span>
+                            </label>
+                            <div id="form-half-fields" class="space-y-2">
+                                <div>
+                                    <label for="form-disc-half" class="block text-[11px] font-bold text-[#6E3410]/80 mb-1">% Descuento (Media docena)</label>
+                                    <input type="number" id="form-disc-half" min="0" max="90" step="1" value="0" oninput="recalcFormDiscounts('half')" class="w-full px-3 py-1.5 rounded-xl border-2 border-[#F5C16C] bg-white focus:outline-none focus:border-[#E69126] text-sm font-extrabold text-[#E69126]">
+                                </div>
+                                <div>
+                                    <label for="form-price-half" class="block text-[11px] font-bold text-[#6E3410]/80 mb-1">Precio final (editable)</label>
+                                    <input type="number" id="form-price-half" min="0" step="1" placeholder="Automático" oninput="onManualPackPrice('half')" class="w-full px-3 py-1.5 rounded-xl border-2 border-[#F5C16C] bg-white focus:outline-none focus:border-[#E69126] text-sm font-extrabold text-[#6E3410]">
+                                </div>
+                                <div id="form-half-summary" class="text-[11px] font-extrabold text-[#6E3410]"></div>
+                            </div>
+                        </div>
+
+                        <!-- DOCENA -->
+                        <div class="p-4 rounded-2xl border-2 border-[#F5C16C] bg-[#FFF8EE] space-y-2.5">
+                            <label class="inline-flex items-center gap-2 cursor-pointer select-none">
+                                <input type="checkbox" id="form-allow-dozen" checked onchange="toggleFormPackFields()" class="w-4 h-4 accent-[#E69126] rounded">
+                                <span class="text-xs font-extrabold uppercase tracking-wider text-[#6E3410]">Docena (12 u.)</span>
+                            </label>
+                            <div id="form-dozen-fields" class="space-y-2">
+                                <div>
+                                    <label for="form-disc-dozen" class="block text-[11px] font-bold text-[#6E3410]/80 mb-1">% Descuento (Docena)</label>
+                                    <input type="number" id="form-disc-dozen" min="0" max="90" step="1" value="0" oninput="recalcFormDiscounts('dozen')" class="w-full px-3 py-1.5 rounded-xl border-2 border-[#F5C16C] bg-white focus:outline-none focus:border-[#E69126] text-sm font-extrabold text-[#E69126]">
+                                </div>
+                                <div>
+                                    <label for="form-price-dozen" class="block text-[11px] font-bold text-[#6E3410]/80 mb-1">Precio final (editable)</label>
+                                    <input type="number" id="form-price-dozen" min="0" step="1" placeholder="Automático" oninput="onManualPackPrice('dozen')" class="w-full px-3 py-1.5 rounded-xl border-2 border-[#F5C16C] bg-white focus:outline-none focus:border-[#E69126] text-sm font-extrabold text-[#6E3410]">
+                                </div>
+                                <div id="form-dozen-summary" class="text-[11px] font-extrabold text-[#6E3410]"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-wrap items-center justify-between gap-4 pt-1">
+                        <label class="inline-flex items-center gap-2.5 cursor-pointer select-none">
+                            <input type="checkbox" id="form-in-stock" checked class="w-4 h-4 accent-[#E69126] rounded">
+                            <span class="text-sm font-extrabold text-[#6E3410]">Disponible (Con stock)</span>
+                        </label>
+                        <button type="submit" id="form-submit-btn" class="px-5 py-2.5 rounded-xl bg-[#E69126] hover:bg-[#cf7f1e] text-white font-extrabold text-sm border-2 border-[#6E3410] transition inline-flex items-center gap-2">
+                            <i data-lucide="plus" class="w-4 h-4"></i>
+                            <span>Agregar a la carta</span>
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Lista de Productos -->
+            <div class="bg-white rounded-2xl border-2 border-[#F5C16C] p-5 sm:p-6 shadow-brand">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+                    <h3 class="text-lg font-extrabold text-[#6E3410] flex items-center gap-2">
+                        <i data-lucide="clipboard-list" class="w-5 h-5 text-[#E69126]"></i>
+                        Lista de Sándwiches
+                    </h3>
+                    <button type="button" onclick="toggleResetConfirm(true)" class="text-xs font-extrabold text-red-700 hover:underline inline-flex items-center gap-1 self-start sm:self-auto">
+                        <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+                        Restaurar menú inicial
+                    </button>
+                </div>
+                <div id="reset-confirm-bar" class="hidden mb-4 p-3 rounded-xl bg-red-50 border border-red-200 flex flex-wrap items-center justify-between gap-3 text-xs">
+                    <span class="font-extrabold text-red-800">¿Querés restaurar los sándwiches iniciales?</span>
+                    <div class="flex items-center gap-2">
+                        <button type="button" onclick="toggleResetConfirm(false)" class="px-3 py-1.5 rounded-lg bg-white border border-[#6E3410] font-extrabold text-[#6E3410]">No</button>
+                        <button type="button" onclick="confirmResetMenu()" class="px-3 py-1.5 rounded-lg bg-red-700 text-white font-extrabold">Sí, restaurar</button>
+                    </div>
+                </div>
+                <div id="admin-list" class="space-y-3"></div>
+            </div>
+        </section>
+    </main>
+
+    <!-- ========================================== -->
+    <!-- BARRA INFERIOR FIJA DEL CARRITO            -->
+    <!-- ========================================== -->
+    <div id="sticky-cart-bar" class="fixed bottom-0 inset-x-0 z-30 bg-[#6E3410] text-white border-t-4 border-[#E69126] shadow-lg">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex items-center justify-between gap-4">
+            <div class="flex items-center gap-3">
+                <span id="bar-count" class="bg-[#E69126] text-white font-extrabold text-sm px-2.5 py-1 rounded-xl border border-[#F5C16C] min-w-[34px] text-center">0</span>
+                <div>
+                    <div class="text-[11px] uppercase tracking-wider text-[#F5C16C] font-extrabold leading-none">Total pedido</div>
+                    <div id="bar-total" class="text-lg sm:text-xl font-extrabold leading-tight">0 pesos</div>
+                </div>
+            </div>
+            <button type="button" onclick="openCartModal()" class="px-4 sm:px-6 py-2.5 rounded-xl bg-[#E69126] hover:bg-[#cf7f1e] text-white font-extrabold text-xs sm:text-sm border-2 border-[#F5C16C] transition inline-flex items-center gap-2 whitespace-nowrap">
+                <i data-lucide="shopping-bag" class="w-4 h-4 sm:w-5 sm:h-5"></i>
+                <span>Ver pedido / Enviar por WhatsApp</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- MODAL CARRITO Y CHECKOUT WHATSAPP          -->
+    <!-- ========================================== -->
+    <div id="cart-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-6">
+        <div onclick="closeCartModal()" class="absolute inset-0 bg-[#6E3410]/55 backdrop-blur-sm"></div>
+        <div class="relative bg-white rounded-3xl border-2 border-[#6E3410] shadow-xl w-full max-w-2xl max-h-[92vh] flex flex-col overflow-hidden z-10">
+            <div class="px-5 py-4 bg-[#FFF8EE] border-b-2 border-[#F5C16C] flex items-center justify-between shrink-0">
+                <h3 class="text-xl font-extrabold text-[#6E3410] flex items-center gap-2">
+                    <i data-lucide="shopping-bag" class="w-5 h-5 text-[#E69126]"></i>
+                    Tu Pedido
+                </h3>
+                <button type="button" onclick="closeCartModal()" class="p-1.5 rounded-xl hover:bg-[#F5C16C]/40 text-[#6E3410] transition" aria-label="Cerrar">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <div id="cart-modal-body" class="p-5 overflow-y-auto space-y-5 flex-1"></div>
+            <div id="cart-modal-footer" class="p-4 sm:p-5 bg-[#FFF8EE] border-t-2 border-[#F5C16C] shrink-0 space-y-2.5"></div>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- MODAL PIN PARA PANEL PROVEEDOR             -->
+    <!-- ========================================== -->
+    <div id="pin-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4">
+        <div onclick="closePinModal()" class="absolute inset-0 bg-[#6E3410]/55 backdrop-blur-sm"></div>
+        <div class="relative bg-white rounded-3xl border-2 border-[#6E3410] shadow-xl w-full max-w-sm overflow-hidden z-10">
+            <div class="px-5 py-4 bg-[#FFF8EE] border-b-2 border-[#F5C16C] flex items-center justify-between">
+                <h3 class="text-xl font-extrabold text-[#6E3410] flex items-center gap-2">
+                    <i data-lucide="lock" class="w-5 h-5 text-[#E69126]"></i>
+                    Acceso Proveedor
+                </h3>
+                <button type="button" onclick="closePinModal()" class="p-1 rounded-lg hover:bg-[#F5C16C]/40 text-[#6E3410]" aria-label="Cerrar">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <form onsubmit="submitPin(event)" class="p-5 space-y-4">
+                <p class="text-sm text-[#6E3410]/85 font-semibold">
+                    Ingresá el PIN para administrar stock, formatos, precios y descuentos.
+                </p>
+                <div>
+                    <input type="password" id="pin-input" maxlength="8" inputmode="numeric" placeholder="••••" autocomplete="off"
+                        class="w-full px-4 py-3 rounded-xl border-2 border-[#F5C16C] bg-white focus:outline-none focus:border-[#E69126] text-center text-2xl font-extrabold tracking-[0.4em] text-[#6E3410]">
+                    <p id="pin-error" class="hidden text-xs font-extrabold text-red-700 mt-2">PIN incorrecto. Intentá nuevamente.</p>
+                </div>
+                <p class="text-xs text-[#6E3410]/85 bg-[#FFF8EE] border border-[#F5C16C] rounded-xl px-3 py-2 font-semibold">
+                    PIN por defecto: <strong class="text-[#E69126]">1234</strong>
+                </p>
+                <div class="flex gap-3">
+                    <button type="button" onclick="closePinModal()" class="flex-1 py-2.5 rounded-xl bg-white text-[#6E3410] font-extrabold text-sm border-2 border-[#6E3410]">Cancelar</button>
+                    <button type="submit" class="flex-1 py-2.5 rounded-xl bg-[#E69126] hover:bg-[#cf7f1e] text-white font-extrabold text-sm border-2 border-[#6E3410]">Ingresar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- MODAL CONFIRMACIÓN BORRAR PRODUCTO         -->
+    <!-- ========================================== -->
+    <div id="delete-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4">
+        <div onclick="closeDeleteModal()" class="absolute inset-0 bg-[#6E3410]/55 backdrop-blur-sm"></div>
+        <div class="relative bg-white rounded-3xl border-2 border-[#6E3410] shadow-xl w-full max-w-sm overflow-hidden z-10 p-5 space-y-4">
+            <h3 class="text-lg font-extrabold text-[#6E3410]">Confirmar eliminación</h3>
+            <p id="delete-modal-text" class="text-sm text-[#6E3410]/85 font-semibold">¿Querés borrar este sándwich de la carta?</p>
+            <div class="flex gap-3">
+                <button type="button" onclick="closeDeleteModal()" class="flex-1 py-2.5 rounded-xl bg-white text-[#6E3410] font-extrabold text-sm border-2 border-[#6E3410]">Cancelar</button>
+                <button type="button" onclick="confirmDeleteProduct()" class="flex-1 py-2.5 rounded-xl bg-red-700 hover:bg-red-800 text-white font-extrabold text-sm border-2 border-red-900">Sí, borrar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Contenedor Toast -->
+    <div id="toast-root" class="fixed bottom-24 left-1/2 -translate-x-1/2 z-50 pointer-events-none"></div>
+
+    <!-- ========================================== -->
+    <!-- LÓGICA JAVASCRIPT                          -->
+    <!-- ========================================== -->
+    <script>
+        (function () {
+            'use strict';
+
+            var STORAGE_KEY = 'guadalupe_app_v7';
+
+            var DEFAULT_SETTINGS = {
+                whatsapp: '5493804000000',
+                pin: '1234'
+            };
+
+            var DEFAULT_PRODUCTS = [
+                {
+                    id: 'jamon-queso',
+                    name: 'Jamón y Queso',
+                    description: 'Clásico de miga con jamón cocido seleccionado, queso tybo y mayonesa suave.',
+                    category: 'Clásicos',
+                    allowUnit: true,
+                    allowHalf: true,
+                    allowDozen: true,
+                    priceUnit: 1800,
+                    discountHalf: 10,
+                    discountDozen: 15,
+                    priceHalf: 9720,
+                    priceDozen: 18360,
+                    inStock: true
+                },
+                {
+                    id: 'pollo-lechuga',
+                    name: 'Pollo y Lechuga',
+                    description: 'Sándwich de miga con pechuga desmenuzada, lechuga fresca y mayonesa.',
+                    category: 'Clásicos',
+                    allowUnit: true,
+                    allowHalf: true,
+                    allowDozen: true,
+                    priceUnit: 1900,
+                    discountHalf: 10,
+                    discountDozen: 15,
+                    priceHalf: 10260,
+                    priceDozen: 19380,
+                    inStock: true
+                },
+                {
+                    id: 'ternera-queso',
+                    name: 'Ternera y Queso',
+                    description: 'Sándwich de miga con ternera tierna feteada y queso tybo.',
+                    category: 'Especiales',
+                    allowUnit: true,
+                    allowHalf: true,
+                    allowDozen: true,
+                    priceUnit: 2300,
+                    discountHalf: 10,
+                    discountDozen: 15,
+                    priceHalf: 12420,
+                    priceDozen: 23460,
+                    inStock: true
+                },
+                {
+                    id: 'jamon-crudo-rucula',
+                    name: 'Jamón Crudo y Rúcula',
+                    description: 'Sándwich de miga con jamón crudo estacionado, rúcula fresca y queso crema.',
+                    category: 'Especiales',
+                    allowUnit: true,
+                    allowHalf: true,
+                    allowDozen: true,
+                    priceUnit: 2400,
+                    discountHalf: 8,
+                    discountDozen: 12,
+                    priceHalf: 13248,
+                    priceDozen: 25344,
+                    inStock: true
+                },
+                {
+                    id: 'caprese',
+                    name: 'Caprese',
+                    description: 'Sándwich de miga con tomate fresco, muzzarella y hojas de albahaca.',
+                    category: 'Vegetarianos',
+                    allowUnit: true,
+                    allowHalf: true,
+                    allowDozen: true,
+                    priceUnit: 1850,
+                    discountHalf: 10,
+                    discountDozen: 15,
+                    priceHalf: 9990,
+                    priceDozen: 18870,
+                    inStock: true
+                },
+                {
+                    id: 'verduras-asadas',
+                    name: 'Verduras Asadas y Queso Crema',
+                    description: 'Sándwich de miga con vegetales grillados y queso crema suave.',
+                    category: 'Vegetarianos',
+                    allowUnit: true,
+                    allowHalf: true,
+                    allowDozen: true,
+                    priceUnit: 1950,
+                    discountHalf: 10,
+                    discountDozen: 15,
+                    priceHalf: 10530,
+                    priceDozen: 19890,
+                    inStock: true
+                },
+                {
+                    id: 'milanesa-completo',
+                    name: 'Sándwich de Milanesa Completo',
+                    description: 'Milanesa tierna con jamón, queso, lechuga, tomate, huevo y aderezo.',
+                    category: 'Especiales',
+                    allowUnit: true,
+                    allowHalf: false,
+                    allowDozen: false,
+                    priceUnit: 5800,
+                    discountHalf: 0,
+                    discountDozen: 0,
+                    priceHalf: 0,
+                    priceDozen: 0,
+                    inStock: true
+                },
+                {
+                    id: 'lomito-completo',
+                    name: 'Lomito Completo',
+                    description: 'Lomito a la plancha con queso fundido, jamón, lechuga, tomate y huevo.',
+                    category: 'Especiales',
+                    allowUnit: true,
+                    allowHalf: false,
+                    allowDozen: false,
+                    priceUnit: 6800,
+                    discountHalf: 0,
+                    discountDozen: 0,
+                    priceHalf: 0,
+                    priceDozen: 0,
+                    inStock: true
+                },
+                {
+                    id: 'promo-surtidos',
+                    name: 'Promo Surtidos',
+                    description: 'Selección de sabores clásicos recién hechos, ideal para compartir.',
+                    category: 'Promo',
+                    allowUnit: false,
+                    allowHalf: true,
+                    allowDozen: true,
+                    priceUnit: 0,
+                    discountHalf: 0,
+                    discountDozen: 0,
+                    priceHalf: 9500,
+                    priceDozen: 17500,
+                    inStock: true
+                }
+            ];
+
+            var CATEGORIES = ['Todos', 'Clásicos', 'Especiales', 'Vegetarianos', 'Promo'];
+            var PRES_LABELS = {
+                unit: 'Unidad',
+                half: 'Media docena',
+                dozen: 'Docena'
+            };
+            var PRES_LABELS_DETAILED = {
+                unit: 'Unidad',
+                half: 'Media docena (6 u.)',
+                dozen: 'Docena (12 u.)'
+            };
+            var PRES_UNITS = {
+                unit: 1,
+                half: 6,
+                dozen: 12
+            };
+
+            var state = {
+                settings: { whatsapp: DEFAULT_SETTINGS.whatsapp, pin: DEFAULT_SETTINGS.pin },
+                products: [],
+                cart: [],
+                selectedCategory: 'Todos',
+                cardPresentation: {},
+                cardQty: {},
+                confirmClearCart: false,
+                pendingDeleteId: null,
+                isPreviewOpen: false,
+                isAdminAuthenticated: false,
+                customer: {
+                    name: '',
+                    delivery: 'envio',
+                    address: '',
+                    payment: 'Efectivo',
+                    notes: ''
+                }
+            };
+
+            function formatPesos(n) {
+                var num = Math.round(Number(n) || 0);
+                return num.toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.') + ' pesos';
+            }
+
+            function escapeHTML(str) {
+                return String(str || '')
+                    .replace(/&/g, '&amp;')
+                    .replace(/</g, '&lt;')
+                    .replace(/>/g, '&gt;')
+                    .replace(/"/g, '&quot;')
+                    .replace(/'/g, '&#39;');
+            }
+
+            function getEnabledPresentations(item) {
+                var list = [];
+                if (item.allowUnit) list.push('unit');
+                if (item.allowHalf) list.push('half');
+                if (item.allowDozen) list.push('dozen');
+                if (list.length === 0) list.push('unit');
+                return list;
+            }
+
+            function getPrice(item, pres) {
+                if (pres === 'half') return Number(item.priceHalf) || 0;
+                if (pres === 'dozen') return Number(item.priceDozen) || 0;
+                return Number(item.priceUnit) || 0;
+            }
+
+            function getDiscountPercent(item, pres) {
+                if (pres === 'half') return Math.max(0, Math.min(90, Number(item.discountHalf) || 0));
+                if (pres === 'dozen') return Math.max(0, Math.min(90, Number(item.discountDozen) || 0));
+                return 0;
+            }
+
+            function formatCartLineLabel(pres, qty) {
+                var totalUnits = qty * PRES_UNITS[pres];
+                if (pres === 'unit') {
+                    return qty + ' × Unidad';
+                }
+                return qty + ' × ' + PRES_LABELS[pres] + ' (' + totalUnits + ' u.)';
+            }
+
+            function showToast(message, isError) {
+                var root = document.getElementById('toast-root');
+                if (!root) return;
+                var el = document.createElement('div');
+                el.className = 'toast-anim px-4 py-2.5 rounded-xl border-2 border-[#F5C16C] shadow-md text-sm font-extrabold text-white whitespace-nowrap ' +
+                    (isError ? 'bg-red-700' : 'bg-[#6E3410]');
+                el.textContent = message;
+                root.innerHTML = '';
+                root.appendChild(el);
+                window.setTimeout(function () {
+                    if (el.parentNode) el.parentNode.removeChild(el);
+                }, 2600);
+            }
+
+            function refreshIcons() {
+                if (window.lucide && typeof window.lucide.createIcons === 'function') {
+                    try { window.lucide.createIcons(); } catch (e) {}
+                }
+            }
+
+            function persist() {
+                try {
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify({
+                        settings: state.settings,
+                        products: state.products,
+                        cart: state.cart
+                    }));
+                } catch (e) {}
+            }
+
+            function loadState() {
+                var loaded = null;
+                try {
+                    var raw = localStorage.getItem(STORAGE_KEY);
+                    if (raw) loaded = JSON.parse(raw);
+                } catch (e) {
+                    loaded = null;
+                }
+
+                if (loaded && typeof loaded === 'object') {
+                    state.settings = {
+                        whatsapp: String((loaded.settings && loaded.settings.whatsapp) || DEFAULT_SETTINGS.whatsapp),
+                        pin: String((loaded.settings && loaded.settings.pin) || DEFAULT_SETTINGS.pin)
+                    };
+                    state.products = (Array.isArray(loaded.products) && loaded.products.length > 0)
+                        ? loaded.products
+                        : JSON.parse(JSON.stringify(DEFAULT_PRODUCTS));
+                    state.cart = Array.isArray(loaded.cart) ? loaded.cart : [];
+                } else {
+                    state.settings = { whatsapp: DEFAULT_SETTINGS.whatsapp, pin: DEFAULT_SETTINGS.pin };
+                    state.products = JSON.parse(JSON.stringify(DEFAULT_PRODUCTS));
+                    state.cart = [];
+                }
+
+                syncCardDefaults();
+            }
+
+            function syncCardDefaults() {
+                state.products.forEach(function (item) {
+                    var enabled = getEnabledPresentations(item);
+                    if (!state.cardPresentation[item.id] || enabled.indexOf(state.cardPresentation[item.id]) === -1) {
+                        state.cardPresentation[item.id] = enabled[0];
+                    }
+                    if (!state.cardQty[item.id] || state.cardQty[item.id] < 1) {
+                        state.cardQty[item.id] = 1;
+                    }
+                });
+            }
+
+            // Navegación
+            function switchView(view) {
+                var clientSec = document.getElementById('view-client');
+                var adminSec = document.getElementById('view-admin');
+                var navClient = document.getElementById('nav-client');
+                var navAdmin = document.getElementById('nav-admin');
+                var stickyBar = document.getElementById('sticky-cart-bar');
+
+                if (view === 'admin') {
+                    if (!state.isAdminAuthenticated) {
+                        openAdminGate();
+                        return;
+                    }
+                    clientSec.classList.add('hidden');
+                    adminSec.classList.remove('hidden');
+                    stickyBar.classList.add('hidden');
+                    navAdmin.className = 'flex-1 sm:flex-none flex items-center justify-center gap-2 px-4 py-1.5 rounded-xl text-sm font-extrabold transition bg-[#6E3410] text-white border-2 border-[#6E3410]';
+                    navClient.className = 'flex-1 sm:flex-none flex items-center justify-center gap-2 px-4 py-1.5 rounded-xl text-sm font-extrabold transition text-[#6E3410] hover:bg-[#F5C16C]/35';
+                    renderAdmin();
+                } else {
+                    clientSec.classList.remove('hidden');
+                    adminSec.classList.add('hidden');
+                    stickyBar.classList.remove('hidden');
+                    navClient.className = 'flex-1 sm:flex-none flex items-center justify-center gap-2 px-4 py-1.5 rounded-xl text-sm font-extrabold transition bg-[#E69126] text-white border-2 border-[#6E3410]';
+                    navAdmin.className = 'flex-1 sm:flex-none flex items-center justify-center gap-2 px-4 py-1.5 rounded-xl text-sm font-extrabold transition text-[#6E3410] hover:bg-[#F5C16C]/35';
+                    renderMenu();
+                    updateCartBar();
+                }
+                refreshIcons();
+            }
+
+            function openAdminGate() {
+                if (state.isAdminAuthenticated) {
+                    switchView('admin');
+                    return;
+                }
+                var modal = document.getElementById('pin-modal');
+                var input = document.getElementById('pin-input');
+                var err = document.getElementById('pin-error');
+                input.value = '';
+                err.classList.add('hidden');
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+                window.setTimeout(function () { input.focus(); }, 60);
+            }
+
+            function closePinModal() {
+                var modal = document.getElementById('pin-modal');
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            }
+
+            function submitPin(event) {
+                event.preventDefault();
+                var input = document.getElementById('pin-input');
+                var err = document.getElementById('pin-error');
+                if (input.value.trim() === String(state.settings.pin)) {
+                    state.isAdminAuthenticated = true;
+                    var icon = document.getElementById('nav-admin-icon');
+                    if (icon) icon.setAttribute('data-lucide', 'unlock');
+                    closePinModal();
+                    switchView('admin');
+                    showToast('Bienvenido al Panel Proveedor');
+                } else {
+                    err.classList.remove('hidden');
+                    input.select();
+                }
+            }
+
+            function logoutAdmin() {
+                state.isAdminAuthenticated = false;
+                var icon = document.getElementById('nav-admin-icon');
+                if (icon) icon.setAttribute('data-lucide', 'lock');
+                switchView('client');
+                showToast('Sesión cerrada');
+            }
+
+            // Vista Cliente
+            function renderCategories() {
+                var container = document.getElementById('category-pills');
+                if (!container) return;
+                container.innerHTML = CATEGORIES.map(function (cat) {
+                    var active = state.selectedCategory === cat;
+                    var cls = active
+                        ? 'bg-[#E69126] text-white border-2 border-[#6E3410]'
+                        : 'bg-white text-[#6E3410] border-2 border-[#F5C16C] hover:border-[#E69126]';
+                    return '<button type="button" onclick="selectCategory(\'' + cat + '\')" class="px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-extrabold whitespace-nowrap transition ' + cls + '">' + cat + '</button>';
+                }).join('');
+            }
+
+            function selectCategory(cat) {
+                state.selectedCategory = cat;
+                renderMenu();
+            }
+
+            function selectPresentation(productId, pres) {
+                var item = state.products.find(function (p) { return p.id === productId; });
+                if (!item) return;
+                var enabled = getEnabledPresentations(item);
+                if (enabled.indexOf(pres) === -1) return;
+                state.cardPresentation[productId] = pres;
+                renderMenu();
+            }
+
+            function changeCardQty(productId, delta) {
+                var current = Number(state.cardQty[productId]) || 1;
+                var next = Math.max(1, current + delta);
+                state.cardQty[productId] = next;
+                var el = document.getElementById('card-qty-' + productId);
+                if (el) el.textContent = String(next);
+            }
+
+            function renderMenu() {
+                renderCategories();
+                var grid = document.getElementById('menu-grid');
+                var countEl = document.getElementById('menu-count');
+                if (!grid) return;
+
+                var list = state.selectedCategory === 'Todos'
+                    ? state.products
+                    : state.products.filter(function (p) { return p.category === state.selectedCategory; });
+
+                if (countEl) {
+                    countEl.textContent = list.length + (list.length === 1 ? ' producto' : ' productos');
+                }
+
+                if (list.length === 0) {
+                    grid.innerHTML = '<div class="col-span-full bg-white rounded-2xl border-2 border-dashed border-[#F5C16C] p-10 text-center text-[#6E3410]/70 font-bold">No hay sándwiches en esta categoría.</div>';
+                    return;
+                }
+
+                grid.innerHTML = list.map(function (item) {
+                    var enabled = getEnabledPresentations(item);
+                    var activePres = state.cardPresentation[item.id];
+                    if (enabled.indexOf(activePres) === -1) {
+                        activePres = enabled[0];
+                        state.cardPresentation[item.id] = activePres;
+                    }
+                    var price = getPrice(item, activePres);
+                    var unitPrice = Number(item.priceUnit) || 0;
+                    var hasSpecialPrice = (activePres === 'half' && unitPrice > 0 && price < unitPrice * 6) ||
+                                          (activePres === 'dozen' && unitPrice > 0 && price < unitPrice * 12);
+                    var qty = Number(state.cardQty[item.id]) || 1;
+                    var disabledAttr = item.inStock ? '' : 'disabled';
+
+                    var presButtonsHTML = enabled.map(function (p) {
+                        var isAct = activePres === p;
+                        var inlineStyle = isAct
+                            ? 'background-color:#E69126 !important; color:#FFFFFF !important; border:2px solid #6E3410 !important; font-weight:700; box-shadow:0 3px 8px rgba(110,52,16,0.28); transform:translateY(-1px);'
+                            : 'background-color:#FFFFFF; color:#6E3410; border:1.5px solid #E5D3BE; font-weight:600; box-shadow:none; transform:none;';
+                        return '<button type="button" ' + disabledAttr + ' onclick="selectPresentation(\'' + item.id + '\', \'' + p + '\')" style="' + inlineStyle + '" class="px-3 py-1.5 rounded-xl text-xs transition-all cursor-pointer disabled:opacity-50" aria-pressed="' + (isAct ? 'true' : 'false') + '">' + PRES_LABELS[p] + '</button>';
+                    }).join('');
+
+                    var discountBadgeHTML = hasSpecialPrice
+                        ? '<span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-[#F5C16C] text-[#6E3410] border border-[#6E3410] text-[11px] font-extrabold">Precio especial</span>'
+                        : '';
+
+                    var stampHTML = !item.inStock
+                        ? '<div class="stamp-sin-stock absolute top-3 right-3 px-2.5 py-0.5 rounded-lg text-xs font-extrabold uppercase tracking-wider z-10">SIN STOCK</div>'
+                        : '';
+
+                    var actionHTML = item.inStock
+                        ? '<div class="flex items-center gap-2 shrink-0">' +
+                            '<div class="flex items-center bg-[#FFF8EE] rounded-xl border-2 border-[#6E3410] h-10">' +
+                                '<button type="button" onclick="changeCardQty(\'' + item.id + '\', -1)" class="w-8 h-full font-extrabold text-[#6E3410] hover:bg-[#F5C16C]/50 rounded-l-lg transition" aria-label="Disminuir">-</button>' +
+                                '<span id="card-qty-' + item.id + '" class="w-7 text-center text-sm font-extrabold text-[#6E3410]">' + qty + '</span>' +
+                                '<button type="button" onclick="changeCardQty(\'' + item.id + '\', 1)" class="w-8 h-full font-extrabold text-[#6E3410] hover:bg-[#F5C16C]/50 rounded-r-lg transition" aria-label="Aumentar">+</button>' +
+                            '</div>' +
+                            '<button type="button" onclick="addToCart(\'' + item.id + '\')" class="h-10 px-4 rounded-xl bg-[#6E3410] hover:bg-[#E69126] text-white font-extrabold text-xs sm:text-sm border-2 border-[#6E3410] transition whitespace-nowrap">Agregar</button>' +
+                          '</div>'
+                        : '<button type="button" disabled class="px-4 py-2 rounded-xl bg-gray-100 text-gray-500 font-extrabold text-xs border-2 border-gray-300 cursor-not-allowed">Sin stock</button>';
+
+                    return (
+                        '<article class="relative bg-white rounded-3xl border-2 ' + (item.inStock ? 'border-[#6E3410]/25 hover:border-[#6E3410] shadow-brand' : 'border-gray-300 opacity-75') + ' p-5 flex flex-col justify-between gap-4 transition">' +
+                            stampHTML +
+                            '<div>' +
+                                '<div class="flex items-center gap-2 mb-2">' +
+                                    '<span class="inline-block px-2.5 py-0.5 rounded-lg text-[10px] font-extrabold uppercase tracking-wider bg-[#FFF8EE] text-[#E69126] border border-[#F5C16C]">' + escapeHTML(item.category) + '</span>' +
+                                    discountBadgeHTML +
+                                '</div>' +
+                                '<h3 class="text-lg font-extrabold text-[#6E3410] leading-snug">' + escapeHTML(item.name) + '</h3>' +
+                                '<p class="text-sm text-[#6E3410]/75 mt-1 leading-relaxed">' + escapeHTML(item.description) + '</p>' +
+                            '</div>' +
+                            '<div class="space-y-3">' +
+                                '<div class="flex flex-wrap items-center gap-1.5">' + presButtonsHTML + '</div>' +
+                                '<div class="pt-3 border-t-2 border-[#FFF8EE] flex items-center justify-between gap-2">' +
+                                    '<div>' +
+                                        '<div class="text-[11px] font-extrabold uppercase tracking-wider text-[#6E3410]/70">' + PRES_LABELS_DETAILED[activePres] + '</div>' +
+                                        '<div class="text-lg font-extrabold text-[#6E3410]">' + formatPesos(price) + '</div>' +
+                                    '</div>' +
+                                    actionHTML +
+                                '</div>' +
+                            '</div>' +
+                        '</article>'
+                    );
+                }).join('');
+
+                refreshIcons();
+            }
+
+            // Carrito
+            function addToCart(productId) {
+                var item = state.products.find(function (p) { return p.id === productId; });
+                if (!item || !item.inStock) return;
+                var enabled = getEnabledPresentations(item);
+                var pres = state.cardPresentation[productId];
+                if (enabled.indexOf(pres) === -1) pres = enabled[0];
+                var qtyToAdd = Math.max(1, Number(state.cardQty[productId]) || 1);
+                var key = productId + '__' + pres;
+
+                var existing = state.cart.find(function (c) { return c.key === key; });
+                if (existing) {
+                    existing.qty += qtyToAdd;
+                } else {
+                    state.cart.push({ key: key, productId: productId, presentation: pres, qty: qtyToAdd });
+                }
+
+                state.cardQty[productId] = 1;
+                var qtyEl = document.getElementById('card-qty-' + productId);
+                if (qtyEl) qtyEl.textContent = '1';
+
+                persist();
+                updateCartBar();
+                showToast('Agregado: ' + formatCartLineLabel(pres, qtyToAdd) + ' de ' + item.name);
+            }
+
+            function changeQty(key, delta) {
+                var entry = state.cart.find(function (c) { return c.key === key; });
+                if (!entry) return;
+                entry.qty += delta;
+                if (entry.qty <= 0) {
+                    state.cart = state.cart.filter(function (c) { return c.key !== key; });
+                }
+                persist();
+                updateCartBar();
+                renderCartModal();
+            }
+
+            function removeCartItem(key) {
+                state.cart = state.cart.filter(function (c) { return c.key !== key; });
+                state.confirmClearCart = false;
+                persist();
+                updateCartBar();
+                renderCartModal();
+                showToast('Producto quitado del pedido');
+            }
+
+            function requestClearCart() {
+                state.confirmClearCart = true;
+                renderCartModal();
+            }
+
+            function cancelClearCart() {
+                state.confirmClearCart = false;
+                renderCartModal();
+            }
+
+            function confirmClearAllCart() {
+                state.cart = [];
+                state.confirmClearCart = false;
+                persist();
+                updateCartBar();
+                renderCartModal();
+                showToast('Pedido vaciado');
+            }
+
+            function getCartSummary() {
+                var totalItems = 0;
+                var totalSandwiches = 0;
+                var grandTotal = 0;
+                var rows = [];
+                state.cart.forEach(function (entry) {
+                    var item = state.products.find(function (p) { return p.id === entry.productId; });
+                    if (!item) return;
+                    var enabled = getEnabledPresentations(item);
+                    var pres = enabled.indexOf(entry.presentation) !== -1 ? entry.presentation : enabled[0];
+                    var unitPrice = getPrice(item, pres);
+                    var subtotal = unitPrice * entry.qty;
+                    var unitsCount = entry.qty * PRES_UNITS[pres];
+                    if (item.inStock) {
+                        totalItems += entry.qty;
+                        totalSandwiches += unitsCount;
+                        grandTotal += subtotal;
+                    }
+                    rows.push({
+                        key: entry.key,
+                        item: item,
+                        presentation: pres,
+                        qty: entry.qty,
+                        unitsCount: unitsCount,
+                        unitPrice: unitPrice,
+                        subtotal: subtotal,
+                        inStock: item.inStock
+                    });
+                });
+                return { rows: rows, totalItems: totalItems, totalSandwiches: totalSandwiches, grandTotal: grandTotal };
+            }
+
+            function updateCartBar() {
+                var summary = getCartSummary();
+                var countEl = document.getElementById('bar-count');
+                var totalEl = document.getElementById('bar-total');
+                if (countEl) countEl.textContent = String(summary.totalItems);
+                if (totalEl) totalEl.textContent = formatPesos(summary.grandTotal);
+            }
+
+            function buildWhatsAppText() {
+                var summary = getCartSummary();
+                var validRows = summary.rows.filter(function (r) { return r.inStock; });
+                var lines = ['¡Hola! Quiero hacer un pedido en *Sándwichería Guadalupe*:', ''];
+                validRows.forEach(function (r) {
+                    lines.push('• ' + formatCartLineLabel(r.presentation, r.qty) + ' - ' + r.item.name + ' (' + formatPesos(r.subtotal) + ')');
+                });
+                lines.push('');
+                lines.push('*Total:* ' + formatPesos(summary.grandTotal));
+                lines.push('*Nombre:* ' + (state.customer.name.trim() || '(sin indicar)'));
+                if (state.customer.delivery === 'envio') {
+                    lines.push('*Modalidad:* Envío a domicilio');
+                    lines.push('*Dirección:* ' + (state.customer.address.trim() || '(sin indicar)'));
+                } else {
+                    lines.push('*Modalidad:* Retiro en el local');
+                }
+                lines.push('*Medio de pago:* ' + state.customer.payment);
+                if (state.customer.notes.trim()) {
+                    lines.push('*Notas:* ' + state.customer.notes.trim());
+                }
+                if (state.customer.delivery === 'envio') {
+                    lines.push('');
+                    lines.push('📍 ¡No te olvides de enviarnos la ubicación GPS de tu casa por WhatsApp una vez que mandes el mensaje!');
+                }
+                return lines.join('\n');
+            }
+
+            function updateCustomer(field, value) {
+                state.customer[field] = value;
+                var preview = document.getElementById('wa-preview-text');
+                if (preview) preview.textContent = buildWhatsAppText();
+            }
+
+            function toggleWaPreview() {
+                state.isPreviewOpen = !state.isPreviewOpen;
+                var box = document.getElementById('wa-preview-box');
+                var label = document.getElementById('wa-preview-toggle-label');
+                if (box) box.classList.toggle('hidden', !state.isPreviewOpen);
+                if (label) label.textContent = state.isPreviewOpen ? 'Ocultar vista previa del mensaje' : 'Ver vista previa del mensaje';
+            }
+
+            function openCartModal() {
+                state.confirmClearCart = false;
+                var modal = document.getElementById('cart-modal');
+                renderCartModal();
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+                document.body.style.overflow = 'hidden';
+            }
+
+            function closeCartModal() {
+                state.confirmClearCart = false;
+                var modal = document.getElementById('cart-modal');
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+                document.body.style.overflow = '';
+            }
+
+            function renderCartModal() {
+                var body = document.getElementById('cart-modal-body');
+                var footer = document.getElementById('cart-modal-footer');
+                var summary = getCartSummary();
+
+                if (summary.rows.length === 0) {
+                    body.innerHTML =
+                        '<div class="text-center py-10">' +
+                            '<div class="w-16 h-16 rounded-2xl bg-[#FFF8EE] border-2 border-dashed border-[#F5C16C] flex items-center justify-center text-[#E69126] mx-auto mb-3">' +
+                                '<i data-lucide="shopping-cart" class="w-7 h-7"></i>' +
+                            '</div>' +
+                            '<h4 class="text-lg font-extrabold text-[#6E3410] mb-1">Tu carrito está vacío</h4>' +
+                            '<p class="text-sm text-[#6E3410]/75">Agregá sándwiches desde la carta para armar tu pedido.</p>' +
+                        '</div>';
+                    footer.innerHTML = '<button type="button" onclick="closeCartModal()" class="w-full py-2.5 rounded-xl bg-[#E69126] hover:bg-[#cf7f1e] text-white font-extrabold text-sm border-2 border-[#6E3410] transition">Volver a la carta</button>';
+                    refreshIcons();
+                    return;
+                }
+
+                var listHTML = summary.rows.map(function (r) {
+                    return (
+                        '<div class="p-3.5 rounded-2xl border-2 ' + (r.inStock ? 'border-[#F5C16C] bg-white' : 'border-red-200 bg-red-50/60') + ' flex items-center justify-between gap-3">' +
+                            '<div class="min-w-0">' +
+                                '<div class="font-extrabold text-sm ' + (r.inStock ? 'text-[#6E3410]' : 'line-through text-red-700') + '">' + escapeHTML(r.item.name) + '</div>' +
+                                '<div class="text-xs font-extrabold text-[#E69126] mt-0.5">' + formatCartLineLabel(r.presentation, r.qty) + ' · ' + formatPesos(r.unitPrice) + ' c/u' + (!r.inStock ? ' · Sin stock' : '') + '</div>' +
+                                '<div class="text-xs font-bold text-[#6E3410] mt-0.5">Subtotal: ' + formatPesos(r.subtotal) + '</div>' +
+                            '</div>' +
+                            '<div class="flex items-center gap-2 shrink-0">' +
+                                '<div class="flex items-center bg-[#FFF8EE] rounded-lg border-2 border-[#6E3410]">' +
+                                    '<button type="button" onclick="changeQty(\'' + r.key + '\', -1)" class="w-8 h-8 font-extrabold text-[#6E3410] hover:bg-[#F5C16C]/50 rounded-l-md transition" aria-label="Disminuir">-</button>' +
+                                    '<span class="w-7 text-center text-xs font-extrabold text-[#6E3410]">' + r.qty + '</span>' +
+                                    '<button type="button" onclick="changeQty(\'' + r.key + '\', 1)" class="w-8 h-8 font-extrabold text-[#6E3410] hover:bg-[#F5C16C]/50 rounded-r-md transition" aria-label="Aumentar">+</button>' +
+                                '</div>' +
+                                '<button type="button" onclick="removeCartItem(\'' + r.key + '\')" class="inline-flex items-center gap-1 px-2.5 h-8 rounded-lg border border-red-200 bg-red-50 text-red-700 hover:bg-red-100 text-xs font-extrabold transition" title="Quitar">' +
+                                    '<i data-lucide="trash-2" class="w-3.5 h-3.5"></i>' +
+                                    '<span class="hidden sm:inline">Quitar</span>' +
+                                '</button>' +
+                            '</div>' +
+                        '</div>'
+                    );
+                }).join('');
+
+                var clearBarHTML = state.confirmClearCart
+                    ? '<div class="flex items-center justify-between gap-3 p-3 rounded-xl bg-red-50 border border-red-200 text-xs">' +
+                        '<span class="font-extrabold text-red-800">¿Querés vaciar todo el pedido?</span>' +
+                        '<div class="flex items-center gap-2 shrink-0">' +
+                            '<button type="button" onclick="cancelClearCart()" class="px-3 py-1.5 rounded-lg bg-white border border-[#6E3410] font-extrabold text-[#6E3410]">No</button>' +
+                            '<button type="button" onclick="confirmClearAllCart()" class="px-3 py-1.5 rounded-lg bg-red-700 text-white font-extrabold">Sí, vaciar</button>' +
+                        '</div>' +
+                      '</div>'
+                    : '<div class="flex items-center justify-between">' +
+                        '<span class="text-xs font-bold text-[#6E3410]/75">Total de sándwiches: <strong>' + summary.totalSandwiches + ' u.</strong></span>' +
+                        '<button type="button" onclick="requestClearCart()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-extrabold text-red-700 hover:bg-red-50 transition">' +
+                            '<i data-lucide="trash-2" class="w-3.5 h-3.5"></i>' +
+                            '<span>Vaciar pedido</span>' +
+                        '</button>' +
+                      '</div>';
+
+                body.innerHTML =
+                    '<div class="space-y-2.5">' + listHTML + clearBarHTML + '</div>' +
+                    '<div class="pt-4 border-t-2 border-[#FFF8EE] space-y-3">' +
+                        '<h4 class="text-base font-extrabold text-[#6E3410]">Datos del pedido</h4>' +
+                        '<div>' +
+                            '<label class="block text-xs font-extrabold uppercase tracking-wider text-[#6E3410]/80 mb-1">Nombre *</label>' +
+                            '<input type="text" value="' + escapeHTML(state.customer.name) + '" placeholder="Tu nombre y apellido" oninput="updateCustomer(\'name\', this.value)" class="w-full px-3.5 py-2 rounded-xl border-2 border-[#F5C16C] bg-white focus:outline-none focus:border-[#E69126] text-sm font-semibold">' +
+                        '</div>' +
+                        '<div>' +
+                            '<span class="block text-xs font-extrabold uppercase tracking-wider text-[#6E3410]/80 mb-1">Modalidad</span>' +
+                            '<div class="grid grid-cols-2 gap-2">' +
+                                '<button type="button" onclick="setDelivery(\'envio\')" class="py-2 rounded-xl border-2 text-xs font-extrabold transition ' + (state.customer.delivery === 'envio' ? 'border-[#6E3410] bg-[#E69126] text-white' : 'border-[#F5C16C] bg-white text-[#6E3410]') + '">Envío a domicilio</button>' +
+                                '<button type="button" onclick="setDelivery(\'retiro\')" class="py-2 rounded-xl border-2 text-xs font-extrabold transition ' + (state.customer.delivery === 'retiro' ? 'border-[#6E3410] bg-[#E69126] text-white' : 'border-[#F5C16C] bg-white text-[#6E3410]') + '">Retiro en el local</button>' +
+                            '</div>' +
+                        '</div>' +
+                        (state.customer.delivery === 'envio'
+                            ? '<div>' +
+                                '<label class="block text-xs font-extrabold uppercase tracking-wider text-[#6E3410]/80 mb-1">Dirección *</label>' +
+                                '<input type="text" value="' + escapeHTML(state.customer.address) + '" placeholder="Calle, altura y referencias" oninput="updateCustomer(\'address\', this.value)" class="w-full px-3.5 py-2 rounded-xl border-2 border-[#F5C16C] bg-white focus:outline-none focus:border-[#E69126] text-sm font-semibold">' +
+                              '</div>'
+                            : '') +
+                        '<div>' +
+                            '<span class="block text-xs font-extrabold uppercase tracking-wider text-[#6E3410]/80 mb-1">Medio de pago</span>' +
+                            '<div class="grid grid-cols-2 gap-2">' +
+                                '<button type="button" onclick="setPayment(\'Efectivo\')" class="py-2 rounded-xl border-2 text-xs font-extrabold transition ' + (state.customer.payment === 'Efectivo' ? 'border-[#6E3410] bg-[#E69126] text-white' : 'border-[#F5C16C] bg-white text-[#6E3410]') + '">Efectivo</button>' +
+                                '<button type="button" onclick="setPayment(\'Transferencia\')" class="py-2 rounded-xl border-2 text-xs font-extrabold transition ' + (state.customer.payment === 'Transferencia' ? 'border-[#6E3410] bg-[#E69126] text-white' : 'border-[#F5C16C] bg-white text-[#6E3410]') + '">Transferencia</button>' +
+                            '</div>' +
+                        '</div>' +
+                        '<div>' +
+                            '<label class="block text-xs font-extrabold uppercase tracking-wider text-[#6E3410]/80 mb-1">Notas adicionales (opcional)</label>' +
+                            '<textarea rows="2" placeholder="Ej: sin mayonesa, bien tostado..." oninput="updateCustomer(\'notes\', this.value)" class="w-full px-3.5 py-2 rounded-xl border-2 border-[#F5C16C] bg-white focus:outline-none focus:border-[#E69126] text-sm resize-none">' + escapeHTML(state.customer.notes) + '</textarea>' +
+                        '</div>' +
+                        (state.customer.delivery === 'envio'
+                            ? '<div class="p-3.5 rounded-xl bg-[#F5C16C]/40 border-2 border-[#6E3410] text-xs sm:text-sm font-extrabold text-[#6E3410] leading-snug">' +
+                                '📍 ¡No te olvides de enviarnos la ubicación GPS de tu casa por WhatsApp una vez que mandes el mensaje!' +
+                              '</div>'
+                            : '') +
+                    '</div>' +
+                    '<div class="pt-3 border-t-2 border-[#FFF8EE]">' +
+                        '<button type="button" onclick="toggleWaPreview()" class="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-[#E69126] hover:underline">' +
+                            '<i data-lucide="eye" class="w-3.5 h-3.5"></i>' +
+                            '<span id="wa-preview-toggle-label">' + (state.isPreviewOpen ? 'Ocultar vista previa del mensaje' : 'Ver vista previa del mensaje') + '</span>' +
+                        '</button>' +
+                        '<div id="wa-preview-box" class="' + (state.isPreviewOpen ? '' : 'hidden') + ' mt-2">' +
+                            '<pre id="wa-preview-text" class="p-3 rounded-xl bg-[#FFF8EE] border-2 border-[#F5C16C] text-xs text-[#6E3410] whitespace-pre-wrap font-sans leading-relaxed">' + escapeHTML(buildWhatsAppText()) + '</pre>' +
+                        '</div>' +
+                    '</div>';
+
+                footer.innerHTML =
+                    '<div class="flex items-center justify-between">' +
+                        '<span class="text-sm font-extrabold text-[#6E3410]/80">Total</span>' +
+                        '<span class="text-xl font-extrabold text-[#6E3410]">' + formatPesos(summary.grandTotal) + '</span>' +
+                    '</div>' +
+                    '<div class="grid grid-cols-1 sm:grid-cols-3 gap-2">' +
+                        '<button type="button" onclick="sendWhatsApp()" class="sm:col-span-2 py-3 px-4 rounded-xl bg-[#E69126] hover:bg-[#cf7f1e] text-white font-extrabold text-sm border-2 border-[#6E3410] transition inline-flex items-center justify-center gap-2">' +
+                            '<i data-lucide="message-circle" class="w-5 h-5"></i>' +
+                            '<span>Enviar pedido por WhatsApp</span>' +
+                        '</button>' +
+                        '<button type="button" onclick="copyWhatsAppText()" class="py-3 px-4 rounded-xl bg-white hover:bg-[#FFF8EE] text-[#6E3410] font-extrabold text-sm border-2 border-[#6E3410] transition inline-flex items-center justify-center gap-2">' +
+                            '<i data-lucide="copy" class="w-4 h-4"></i>' +
+                            '<span>Copiar mensaje</span>' +
+                        '</button>' +
+                    '</div>';
+
+                refreshIcons();
+            }
+
+            function setDelivery(mode) {
+                state.customer.delivery = mode;
+                renderCartModal();
+            }
+
+            function setPayment(method) {
+                state.customer.payment = method;
+                renderCartModal();
+            }
+
+            function sendWhatsApp() {
+                var summary = getCartSummary();
+                if (summary.totalItems === 0) {
+                    showToast('Agregá al menos un producto disponible.', true);
+                    return;
+                }
+                if (!state.customer.name.trim()) {
+                    showToast('Por favor, ingresá tu nombre.', true);
+                    return;
+                }
+                if (state.customer.delivery === 'envio' && !state.customer.address.trim()) {
+                    showToast('Por favor, indicá tu dirección para el envío.', true);
+                    return;
+                }
+                var phone = String(state.settings.whatsapp || '').replace(/\D/g, '');
+                var text = buildWhatsAppText();
+                var url = 'https://wa.me/' + phone + '?text=' + encodeURIComponent(text);
+                window.open(url, '_blank', 'noopener,noreferrer');
+                showToast('Abriendo WhatsApp...');
+            }
+
+            function copyWhatsAppText() {
+                var text = buildWhatsAppText();
+                var ta = document.createElement('textarea');
+                ta.value = text;
+                ta.style.position = 'fixed';
+                ta.style.opacity = '0';
+                document.body.appendChild(ta);
+                ta.select();
+                try {
+                    document.execCommand('copy');
+                    showToast('Mensaje copiado al portapapeles');
+                } catch (e) {
+                    showToast('No se pudo copiar el mensaje', true);
+                }
+                document.body.removeChild(ta);
+            }
+
+            // Panel Proveedor
+            function toggleFormPackFields() {
+                var allowHalf = document.getElementById('form-allow-half').checked;
+                var allowDozen = document.getElementById('form-allow-dozen').checked;
+                document.getElementById('form-half-fields').classList.toggle('hidden', !allowHalf);
+                document.getElementById('form-dozen-fields').classList.toggle('hidden', !allowDozen);
+                recalcFormDiscounts();
+            }
+
+            function recalcFormDiscounts(targetPack) {
+                var unitPrice = Math.max(0, Number(document.getElementById('form-price-unit').value) || 0);
+                var allowUnit = document.getElementById('form-allow-unit').checked;
+
+                var calcHalf = !targetPack || targetPack === 'half';
+                var calcDozen = !targetPack || targetPack === 'dozen';
+
+                if (calcHalf && allowUnit && unitPrice > 0) {
+                    var discHalf = Math.max(0, Math.min(90, Number(document.getElementById('form-disc-half').value) || 0));
+                    document.getElementById('form-price-half').value = Math.round((unitPrice * 6) * (1 - discHalf / 100));
+                }
+                if (calcDozen && allowUnit && unitPrice > 0) {
+                    var discDozen = Math.max(0, Math.min(90, Number(document.getElementById('form-disc-dozen').value) || 0));
+                    document.getElementById('form-price-dozen').value = Math.round((unitPrice * 12) * (1 - discDozen / 100));
+                }
+
+                updateFormSummaries();
+            }
+
+            function onManualPackPrice(pack) {
+                var unitPrice = Math.max(0, Number(document.getElementById('form-price-unit').value) || 0);
+                if (unitPrice > 0) {
+                    if (pack === 'half') {
+                        var pHalf = Math.max(0, Number(document.getElementById('form-price-half').value) || 0);
+                        var baseHalf = unitPrice * 6;
+                        var pctHalf = pHalf < baseHalf ? Math.round(((baseHalf - pHalf) / baseHalf) * 100) : 0;
+                        document.getElementById('form-disc-half').value = Math.max(0, Math.min(90, pctHalf));
+                    } else if (pack === 'dozen') {
+                        var pDozen = Math.max(0, Number(document.getElementById('form-price-dozen').value) || 0);
+                        var baseDozen = unitPrice * 12;
+                        var pctDozen = pDozen < baseDozen ? Math.round(((baseDozen - pDozen) / baseDozen) * 100) : 0;
+                        document.getElementById('form-disc-dozen').value = Math.max(0, Math.min(90, pctDozen));
+                    }
+                }
+                updateFormSummaries();
+            }
+
+            function updateFormSummaries() {
+                var halfEl = document.getElementById('form-half-summary');
+                var dozenEl = document.getElementById('form-dozen-summary');
+                var pHalf = Number(document.getElementById('form-price-half').value) || 0;
+                var dHalf = Number(document.getElementById('form-disc-half').value) || 0;
+                var pDozen = Number(document.getElementById('form-price-dozen').value) || 0;
+                var dDozen = Number(document.getElementById('form-disc-dozen').value) || 0;
+
+                if (halfEl) {
+                    halfEl.textContent = pHalf > 0
+                        ? 'Final: ' + formatPesos(pHalf) + (dHalf > 0 ? ' (-' + dHalf + '%)' : '')
+                        : '';
+                }
+                if (dozenEl) {
+                    dozenEl.textContent = pDozen > 0
+                        ? 'Final: ' + formatPesos(pDozen) + (dDozen > 0 ? ' (-' + dDozen + '%)' : '')
+                        : '';
+                }
+            }
+
+            function saveSettings() {
+                var waEl = document.getElementById('cfg-whatsapp');
+                var pinEl = document.getElementById('cfg-pin');
+                if (!waEl || !pinEl) return;
+                var wa = waEl.value.trim();
+                var pin = pinEl.value.trim();
+                if (!wa) {
+                    showToast('Ingresá un número de WhatsApp válido.', true);
+                    return;
+                }
+                if (pin.length < 4) {
+                    showToast('El PIN debe tener al menos 4 dígitos.', true);
+                    return;
+                }
+                state.settings.whatsapp = wa;
+                state.settings.pin = pin;
+                persist();
+                showToast('Configuración guardada');
+            }
+
+            function renderAdmin() {
+                var waEl = document.getElementById('cfg-whatsapp');
+                var pinEl = document.getElementById('cfg-pin');
+                if (waEl) waEl.value = state.settings.whatsapp;
+                if (pinEl) pinEl.value = state.settings.pin;
+                toggleFormPackFields();
+
+                var listEl = document.getElementById('admin-list');
+                if (!listEl) return;
+
+                if (state.products.length === 0) {
+                    listEl.innerHTML = '<div class="p-6 text-center text-sm text-[#6E3410]/70 border-2 border-dashed border-[#F5C16C] rounded-xl">No hay sándwiches cargados.</div>';
+                    return;
+                }
+
+                listEl.innerHTML = state.products.map(function (item) {
+                    var formats = [];
+                    if (item.allowUnit) formats.push('Unidad: ' + formatPesos(item.priceUnit));
+                    if (item.allowHalf) {
+                        var dh = getDiscountPercent(item, 'half');
+                        formats.push('Media docena: ' + formatPesos(item.priceHalf) + (dh > 0 ? ' (-' + dh + '%)' : ''));
+                    }
+                    if (item.allowDozen) {
+                        var dd = getDiscountPercent(item, 'dozen');
+                        formats.push('Docena: ' + formatPesos(item.priceDozen) + (dd > 0 ? ' (-' + dd + '%)' : ''));
+                    }
+
+                    return (
+                        '<div class="p-4 rounded-2xl border-2 ' + (item.inStock ? 'border-[#F5C16C] bg-white' : 'border-red-200 bg-red-50/40') + ' flex flex-col sm:flex-row sm:items-center justify-between gap-3">' +
+                            '<div class="min-w-0">' +
+                                '<div class="flex flex-wrap items-center gap-2">' +
+                                    '<span class="font-extrabold text-base ' + (!item.inStock ? 'line-through text-red-700' : 'text-[#6E3410]') + '">' + escapeHTML(item.name) + '</span>' +
+                                    '<span class="px-2 py-0.5 rounded-lg text-[10px] font-extrabold uppercase bg-[#FFF8EE] text-[#E69126] border border-[#F5C16C]">' + escapeHTML(item.category) + '</span>' +
+                                '</div>' +
+                                '<p class="text-xs text-[#6E3410]/75 mt-0.5">' + escapeHTML(item.description) + '</p>' +
+                                '<p class="text-xs font-extrabold text-[#6E3410] mt-1.5">' + formats.join(' · ') + '</p>' +
+                            '</div>' +
+                            '<div class="flex flex-wrap items-center gap-2 shrink-0">' +
+                                '<button type="button" onclick="toggleStock(\'' + item.id + '\')" class="px-3 py-1.5 rounded-xl text-xs font-extrabold border-2 transition ' + (item.inStock ? 'bg-[#E69126] text-white border-[#6E3410]' : 'bg-red-50 text-red-700 border-red-300') + '">' +
+                                    (item.inStock ? 'Con stock' : 'Sin stock') +
+                                '</button>' +
+                                '<button type="button" onclick="populateEditForm(\'' + item.id + '\')" class="px-3 py-1.5 rounded-xl text-xs font-extrabold border-2 border-[#6E3410] bg-white text-[#6E3410] hover:bg-[#FFF8EE] transition inline-flex items-center gap-1">' +
+                                    '<i data-lucide="pencil" class="w-3.5 h-3.5"></i> Editar' +
+                                '</button>' +
+                                '<button type="button" onclick="openDeleteModal(\'' + item.id + '\')" class="px-3 py-1.5 rounded-xl text-xs font-extrabold border-2 border-red-200 text-red-700 hover:bg-red-50 transition inline-flex items-center gap-1">' +
+                                    '<i data-lucide="trash-2" class="w-3.5 h-3.5"></i> Borrar' +
+                                '</button>' +
+                            '</div>' +
+                        '</div>'
+                    );
+                }).join('');
+
+                refreshIcons();
+            }
+
+            function toggleStock(id) {
+                var item = state.products.find(function (p) { return p.id === id; });
+                if (!item) return;
+                item.inStock = !item.inStock;
+                persist();
+                renderAdmin();
+                updateCartBar();
+                showToast(item.name + ': ' + (item.inStock ? 'Con stock' : 'Sin stock'));
+            }
+
+            function populateEditForm(id) {
+                var item = state.products.find(function (p) { return p.id === id; });
+                if (!item) return;
+                document.getElementById('form-product-id').value = item.id;
+                document.getElementById('form-name').value = item.name;
+                document.getElementById('form-category').value = item.category;
+                document.getElementById('form-desc').value = item.description;
+                document.getElementById('form-allow-unit').checked = !!item.allowUnit;
+                document.getElementById('form-allow-half').checked = !!item.allowHalf;
+                document.getElementById('form-allow-dozen').checked = !!item.allowDozen;
+                document.getElementById('form-price-unit').value = Number(item.priceUnit || 0);
+                document.getElementById('form-disc-half').value = getDiscountPercent(item, 'half');
+                document.getElementById('form-disc-dozen').value = getDiscountPercent(item, 'dozen');
+                document.getElementById('form-price-half').value = Number(item.priceHalf || 0);
+                document.getElementById('form-price-dozen').value = Number(item.priceDozen || 0);
+                document.getElementById('form-in-stock').checked = !!item.inStock;
+
+                document.getElementById('product-form-title').innerHTML = '<i data-lucide="pencil" class="w-5 h-5 text-[#E69126]"></i><span>Editando: ' + escapeHTML(item.name) + '</span>';
+                document.getElementById('form-submit-btn').innerHTML = '<i data-lucide="save" class="w-4 h-4"></i><span>Guardar cambios</span>';
+                document.getElementById('cancel-edit-btn').classList.remove('hidden');
+                toggleFormPackFields();
+                updateFormSummaries();
+
+                var card = document.getElementById('product-form-card');
+                if (card && card.scrollIntoView) card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                refreshIcons();
+            }
+
+            function cancelEditForm() {
+                document.getElementById('product-form').reset();
+                document.getElementById('form-product-id').value = '';
+                document.getElementById('form-allow-unit').checked = true;
+                document.getElementById('form-allow-half').checked = true;
+                document.getElementById('form-allow-dozen').checked = true;
+                document.getElementById('form-disc-half').value = 0;
+                document.getElementById('form-disc-dozen').value = 0;
+                document.getElementById('form-in-stock').checked = true;
+                document.getElementById('product-form-title').innerHTML = '<i data-lucide="plus-circle" class="w-5 h-5 text-[#E69126]"></i><span>Agregar nuevo sándwich</span>';
+                document.getElementById('form-submit-btn').innerHTML = '<i data-lucide="plus" class="w-4 h-4"></i><span>Agregar a la carta</span>';
+                document.getElementById('cancel-edit-btn').classList.add('hidden');
+                toggleFormPackFields();
+                updateFormSummaries();
+                refreshIcons();
+            }
+
+            function handleProductSubmit(event) {
+                event.preventDefault();
+                var id = document.getElementById('form-product-id').value.trim();
+                var name = document.getElementById('form-name').value.trim();
+                var category = document.getElementById('form-category').value;
+                var desc = document.getElementById('form-desc').value.trim();
+                var allowUnit = document.getElementById('form-allow-unit').checked;
+                var allowHalf = document.getElementById('form-allow-half').checked;
+                var allowDozen = document.getElementById('form-allow-dozen').checked;
+
+                if (!allowUnit && !allowHalf && !allowDozen) {
+                    showToast('Habilitá al menos un formato de venta.', true);
+                    return;
+                }
+
+                var priceUnit = Math.max(0, Number(document.getElementById('form-price-unit').value) || 0);
+                var discountHalf = Math.max(0, Math.min(90, Number(document.getElementById('form-disc-half').value) || 0));
+                var discountDozen = Math.max(0, Math.min(90, Number(document.getElementById('form-disc-dozen').value) || 0));
+                var priceHalf = Math.max(0, Number(document.getElementById('form-price-half').value) || 0);
+                var priceDozen = Math.max(0, Number(document.getElementById('form-price-dozen').value) || 0);
+                var inStock = document.getElementById('form-in-stock').checked;
+
+                if (id) {
+                    var existing = state.products.find(function (p) { return p.id === id; });
+                    if (existing) {
+                        existing.name = name;
+                        existing.category = category;
+                        existing.description = desc;
+                        existing.allowUnit = allowUnit;
+                        existing.allowHalf = allowHalf;
+                        existing.allowDozen = allowDozen;
+                        existing.priceUnit = priceUnit;
+                        existing.discountHalf = discountHalf;
+                        existing.discountDozen = discountDozen;
+                        existing.priceHalf = priceHalf;
+                        existing.priceDozen = priceDozen;
+                        existing.inStock = inStock;
+                        showToast('Sándwich actualizado');
+                    }
+                } else {
+                    state.products.push({
+                        id: 'p_' + Date.now(),
+                        name: name,
+                        category: category,
+                        description: desc,
+                        allowUnit: allowUnit,
+                        allowHalf: allowHalf,
+                        allowDozen: allowDozen,
+                        priceUnit: priceUnit,
+                        discountHalf: discountHalf,
+                        discountDozen: discountDozen,
+                        priceHalf: priceHalf,
+                        priceDozen: priceDozen,
+                        inStock: inStock
+                    });
+                    showToast('Sándwich agregado a la carta');
+                }
+
+                syncCardDefaults();
+                persist();
+                cancelEditForm();
+                renderAdmin();
+                updateCartBar();
+            }
+
+            function openDeleteModal(id) {
+                var item = state.products.find(function (p) { return p.id === id; });
+                if (!item) return;
+                state.pendingDeleteId = id;
+                var txt = document.getElementById('delete-modal-text');
+                if (txt) txt.textContent = '¿Querés borrar "' + item.name + '" de la carta?';
+                var modal = document.getElementById('delete-modal');
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+            }
+
+            function closeDeleteModal() {
+                state.pendingDeleteId = null;
+                var modal = document.getElementById('delete-modal');
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            }
+
+            function confirmDeleteProduct() {
+                var id = state.pendingDeleteId;
+                if (!id) return;
+                state.products = state.products.filter(function (p) { return p.id !== id; });
+                state.cart = state.cart.filter(function (c) { return c.productId !== id; });
+                if (document.getElementById('form-product-id').value === id) {
+                    cancelEditForm();
+                }
+                closeDeleteModal();
+                persist();
+                renderAdmin();
+                updateCartBar();
+                showToast('Sándwich borrado');
+            }
+
+            function toggleResetConfirm(show) {
+                var bar = document.getElementById('reset-confirm-bar');
+                if (bar) bar.classList.toggle('hidden', !show);
+            }
+
+            function confirmResetMenu() {
+                state.products = JSON.parse(JSON.stringify(DEFAULT_PRODUCTS));
+                state.pendingDeleteId = null;
+                syncCardDefaults();
+                persist();
+                toggleResetConfirm(false);
+                cancelEditForm();
+                renderAdmin();
+                updateCartBar();
+                showToast('Menú inicial restaurado');
+            }
+
+            // Exponer funciones al ámbito global
+            window.switchView = switchView;
+            window.openAdminGate = openAdminGate;
+            window.closePinModal = closePinModal;
+            window.submitPin = submitPin;
+            window.logoutAdmin = logoutAdmin;
+            window.selectCategory = selectCategory;
+            window.selectPresentation = selectPresentation;
+            window.changeCardQty = changeCardQty;
+            window.addToCart = addToCart;
+            window.changeQty = changeQty;
+            window.removeCartItem = removeCartItem;
+            window.requestClearCart = requestClearCart;
+            window.cancelClearCart = cancelClearCart;
+            window.confirmClearAllCart = confirmClearAllCart;
+            window.openCartModal = openCartModal;
+            window.closeCartModal = closeCartModal;
+            window.updateCustomer = updateCustomer;
+            window.toggleWaPreview = toggleWaPreview;
+            window.setDelivery = setDelivery;
+            window.setPayment = setPayment;
+            window.sendWhatsApp = sendWhatsApp;
+            window.copyWhatsAppText = copyWhatsAppText;
+            window.saveSettings = saveSettings;
+            window.toggleFormPackFields = toggleFormPackFields;
+            window.recalcFormDiscounts = recalcFormDiscounts;
+            window.onManualPackPrice = onManualPackPrice;
+            window.toggleStock = toggleStock;
+            window.populateEditForm = populateEditForm;
+            window.cancelEditForm = cancelEditForm;
+            window.handleProductSubmit = handleProductSubmit;
+            window.openDeleteModal = openDeleteModal;
+            window.closeDeleteModal = closeDeleteModal;
+            window.confirmDeleteProduct = confirmDeleteProduct;
+            window.toggleResetConfirm = toggleResetConfirm;
+            window.confirmResetMenu = confirmResetMenu;
+
+            document.addEventListener('DOMContentLoaded', function () {
+                loadState();
+                renderMenu();
+                updateCartBar();
+                refreshIcons();
+            });
+        })();
+    </script>
+</body>
+</html>
